@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4 mb-0">Admin Dashboard</h1>
+    <a class="btn btn-primary" href="{% url 'event_create' %}">Create Event</a>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-md-4">
+      <div class="card">
+        <div class="card-body">
+          <div class="text-muted">Total Registrations</div>
+          <div class="fs-4">{{ total_registrations }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card">
+        <div class="card-body">
+          <div class="text-muted">Total Revenue</div>
+          <div class="fs-4">${{ total_revenue }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card shadow-sm">
+    <div class="card-body">
+      <h2 class="h6">All Events</h2>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle">
+          <thead>
+            <tr>
+              <th>Title</th>
+              <th>Location</th>
+              <th>Start</th>
+              <th>Type</th>
+              <th>Capacity</th>
+              <th>Seats Left</th>
+              <th>Participants</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for event in events %}
+              <tr>
+                <td>{{ event.title }}</td>
+                <td>{{ event.location }}</td>
+                <td>{{ event.start_datetime }}</td>
+                <td>{{ event.get_event_type_display }}</td>
+                <td>{{ event.max_capacity }}</td>
+                <td>{{ event.available_seats }}</td>
+                <td>{{ event.participant_count }}</td>
+                <td class="text-end">
+                  <a class="btn btn-outline-secondary btn-sm" href="{% url 'event_update' event.id %}">Edit</a>
+                  <a class="btn btn-outline-info btn-sm" href="{% url 'event_participants' event.id %}">Participants</a>
+                  <a class="btn btn-outline-danger btn-sm" href="{% url 'event_delete' event.id %}">Delete</a>
+                </td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="8" class="text-muted">No events found.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+

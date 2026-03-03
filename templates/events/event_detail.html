@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Event{% endblock %}
+{% block content %}
+  <div class="card shadow-sm">
+    <div class="card-body">
+      <h1 class="h4">{{ event.title }}</h1>
+      <div class="text-muted">{{ event.location }} • {{ event.start_datetime }} → {{ event.end_datetime }}</div>
+      <hr />
+      <p>{{ event.description }}</p>
+      <div class="d-flex gap-2">
+        <a class="btn btn-outline-secondary" href="{% url 'event_update' event.id %}">Edit</a>
+        <a class="btn btn-outline-info" href="{% url 'event_participants' event.id %}">Participants</a>
+        <a class="btn btn-outline-secondary" href="{% url 'dashboard' %}">Back</a>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+

@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% block title %}Participant Dashboard{% endblock %}
+{% block content %}
+  <h1 class="h4 mb-3">Participant Dashboard</h1>
+
+  <div class="row g-3">
+    <div class="col-lg-7">
+      <div class="card shadow-sm mb-3">
+        <div class="card-body">
+          <h2 class="h6">Search & Filter</h2>
+          <form method="get" class="row g-2 align-items-end">
+            <div class="col-md-6">
+              <label class="form-label">Title</label>
+              {{ form.q }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Location</label>
+              {{ form.location }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Event Type</label>
+              {{ form.event_type }}
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">From</label>
+              {{ form.date_from }}
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">To</label>
+              {{ form.date_to }}
+            </div>
+            <div class="col-12">
+              <button class="btn btn-outline-primary" type="submit">Apply</button>
+              <a class="btn btn-outline-secondary" href="{% url 'dashboard' %}">Reset</a>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h2 class="h6">Active Events</h2>
+          <div class="table-responsive">
+            <table class="table table-sm align-middle">
+              <thead>
+                <tr>
+                  <th>Title</th>
+                  <th>Location</th>
+                  <th>Start</th>
+                  <th>Type</th>
+                  <th>Price</th>
+                  <th>Seats</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for event in events %}
+                  <tr>
+                    <td>{{ event.title }}</td>
+                    <td>{{ event.location }}</td>
+                    <td>{{ event.start_datetime }}</td>
+                    <td>{{ event.get_event_type_display }}</td>
+                    <td>
+                      {% if event.event_type == "PAID" %}
+                        ${{ event.ticket_price }}
+                      {% else %}
+                        Free
+                      {% endif %}
+                    </td>
+                    <td>{{ event.available_seats }}</td>
+                    <td class="text-end">
+                      {% if event.id in my_event_ids %}
+                        <span class="badge text-bg-success">Registered</span>
+                      {% elif event.available_seats <= 0 %}
+                        <span class="badge text-bg-secondary">Full</span>
+                      {% else %}
+                        <form method="post" action="{% url 'register_for_event' event.id %}">
+                          {% csrf_token %}
+                          <button class="btn btn-primary btn-sm" type="submit">Register</button>
+                        </form>
+                      {% endif %}
+                    </td>
+                  </tr>
+                {% empty %}
+                  <tr><td colspan="7" class="text-muted">No matching events.</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h2 class="h6">My Registrations</h2>
+          <div class="table-responsive">
+            <table class="table table-sm align-middle">
+              <thead>
+                <tr>
+                  <th>Event</th>
+                  <th>Status</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for reg in my_regs %}
+                  <tr>
+                    <td>{{ reg.event.title }}</td>
+                    <td>
+                      <div class="small">Payment: {{ reg.get_payment_status_display }}</div>
+                      <div class="small">Attendance: {{ reg.get_attendance_status_display }}</div>
+                    </td>
+                    <td class="text-end">
+                      <form method="post" action="{% url 'cancel_registration' reg.id %}">
+                        {% csrf_token %}
+                        <button class="btn btn-outline-danger btn-sm" type="submit">Cancel</button>
+                      </form>
+                    </td>
+                  </tr>
+                {% empty %}
+                  <tr><td colspan="3" class="text-muted">No registrations yet.</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+

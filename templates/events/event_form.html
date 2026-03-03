@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}{% if mode == "edit" %}Edit Event{% else %}Create Event{% endif %}{% endblock %}
+{% block content %}
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h1 class="h5 mb-3">{% if mode == "edit" %}Edit Event{% else %}Create Event{% endif %}</h1>
+          <form method="post" novalidate>
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+            <div class="row g-3">
+              {% for field in form %}
+                {% if field.field.widget.input_type == "checkbox" %}
+                  <div class="col-12">
+                    <div class="form-check">
+                      {{ field }}
+                      <label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    </div>
+                    <div class="text-danger small">{{ field.errors }}</div>
+                  </div>
+                {% else %}
+                  <div class="col-md-6">
+                    <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.help_text %}
+                      <div class="form-text">{{ field.help_text }}</div>
+                    {% endif %}
+                    <div class="text-danger small">{{ field.errors }}</div>
+                  </div>
+                {% endif %}
+              {% endfor %}
+            </div>
+            <div class="mt-3 d-flex gap-2">
+              <button class="btn btn-primary" type="submit">Save</button>
+              <a class="btn btn-outline-secondary" href="{% url 'dashboard' %}">Back</a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Delete Event{% endblock %}
+{% block content %}
+  <div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+      <div class="card shadow-sm border-danger">
+        <div class="card-body">
+          <h1 class="h5 mb-2">Delete Event</h1>
+          <p class="mb-3">Are you sure you want to delete <strong>{{ event.title }}</strong>?</p>
+          <form method="post">
+            {% csrf_token %}
+            <button class="btn btn-danger" type="submit">Yes, delete</button>
+            <a class="btn btn-outline-secondary" href="{% url 'dashboard' %}">Cancel</a>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+
